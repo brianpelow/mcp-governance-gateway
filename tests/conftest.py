@@ -9,9 +9,25 @@ from gateway.models import (
     ActionRequest,
     ActionType,
     Criticality,
+    Delegation,
     Environment,
     Service,
 )
+
+ALL_ACTIONS = (ActionType.DEPLOYMENT, ActionType.CONFIG_CHANGE, ActionType.ROLLBACK)
+
+
+def grant(service_id: str = "svc", **kw) -> Delegation:
+    """A live grant to the default test actor, overridable field by field."""
+    base = dict(
+        grant_id=f"DG-{service_id}",
+        actor="agent",
+        delegator="service-owner",
+        actions=ALL_ACTIONS,
+        expired=False,
+    )
+    base.update(kw)
+    return Delegation(**base)
 
 
 @pytest.fixture
@@ -32,10 +48,12 @@ def clean_prod_service() -> Service:
         previous_version="0.9.0",
         schema_version=1,
         has_passing_change_record=True,
+        delegations=(grant("svc"),),
     )
 
 
 def deploy(service_id: str, version: str = "2.0.0", actor: str = "agent", **kw) -> ActionRequest:
+    kw.setdefault("grant_id", f"DG-{service_id}")
     return ActionRequest(
         action_type=ActionType.DEPLOYMENT,
         service_id=service_id,
@@ -46,6 +64,7 @@ def deploy(service_id: str, version: str = "2.0.0", actor: str = "agent", **kw) 
 
 
 def config(service_id: str, key: str = "k", value: str = "v", actor: str = "agent", **kw) -> ActionRequest:
+    kw.setdefault("grant_id", f"DG-{service_id}")
     return ActionRequest(
         action_type=ActionType.CONFIG_CHANGE,
         service_id=service_id,
@@ -57,6 +76,7 @@ def config(service_id: str, key: str = "k", value: str = "v", actor: str = "agen
 
 
 def rollback(service_id: str, version: str = "1.0.0", actor: str = "agent", **kw) -> ActionRequest:
+    kw.setdefault("grant_id", f"DG-{service_id}")
     return ActionRequest(
         action_type=ActionType.ROLLBACK,
         service_id=service_id,

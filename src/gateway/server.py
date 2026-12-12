@@ -162,6 +162,7 @@ def _action_schema() -> dict:
             "config_value": {"type": "string", "default": ""},
             "target_schema_version": {"type": "integer", "default": 0},
             "change_window_open": {"type": "boolean", "default": False},
+            "grant_id": {"type": "string", "default": ""},
         },
         "required": ["action_type", "service_id", "actor"],
     }
@@ -201,6 +202,7 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
                 actor=arguments["actor"],
                 target_version=arguments["target_version"],
                 change_window_open=arguments.get("change_window_open", False),
+                grant_id=arguments.get("grant_id", ""),
             )
             return _text(g.request_action(req))
 
@@ -212,6 +214,7 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
                 config_key=arguments["config_key"],
                 config_value=arguments["config_value"],
                 change_window_open=arguments.get("change_window_open", False),
+                grant_id=arguments.get("grant_id", ""),
             )
             return _text(g.request_action(req))
 
@@ -222,6 +225,7 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
                 actor=arguments["actor"],
                 target_version=arguments["target_version"],
                 target_schema_version=arguments.get("target_schema_version", 0),
+                grant_id=arguments.get("grant_id", ""),
             )
             return _text(g.request_action(req))
 
@@ -255,6 +259,7 @@ def _build_request(arguments: dict) -> ActionRequest:
         config_value=arguments.get("config_value", ""),
         target_schema_version=arguments.get("target_schema_version", 0),
         change_window_open=arguments.get("change_window_open", False),
+        grant_id=arguments.get("grant_id", ""),
     )
 
 

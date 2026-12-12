@@ -49,6 +49,7 @@ Every rule is a named, inspectable predicate. An action is allowed only if all a
 | GOV004 | Any action on a service with an open incident |
 | GOV005 | Deployment with no target version |
 | GOV006 | Rollback with no prior version on record |
+| GOV007 | Any write without a live delegation from a named human, issued to the requesting actor and covering the action |
 
 The engine blocks rather than warns. A control that only warns is a control that is routinely ignored -- the same design choice made in the orbit-platform control plane.
 

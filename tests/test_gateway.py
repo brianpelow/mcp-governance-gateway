@@ -109,7 +109,7 @@ def test_record_captures_input_state(gateway: GovernanceGateway) -> None:
 def test_record_captures_all_rule_results(gateway: GovernanceGateway) -> None:
     result = gateway.request_action(deploy("payments-api", version="5.0.0"))
     record = gateway.get_decision_record(result["decision_record_id"])
-    assert len(record["rule_results"]) == 6
+    assert len(record["rule_results"]) == 7
 
 
 def test_record_ids_are_sequential(gateway: GovernanceGateway) -> None:
@@ -146,5 +146,5 @@ def test_record_dict_flags_integrity(gateway: GovernanceGateway) -> None:
 
 def test_get_policy_lists_rules(gateway: GovernanceGateway) -> None:
     policy = gateway.get_policy()
-    assert len(policy) == 6
+    assert len(policy) == 7
     assert all("rule_id" in r and "description" in r for r in policy)

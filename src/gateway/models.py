@@ -35,6 +35,32 @@ class Decision(str, Enum):
     BLOCKED = "blocked"
 
 
+@dataclass(frozen=True)
+class Delegation:
+    """A grant of authority from a named human to an acting agent.
+
+    The service-of-record holds the grant, not the caller. An agent names the
+    grant it is acting under; it does not get to assert that the grant is valid.
+    Expiry is recorded state here, the same way an open incident is, so policy
+    evaluation stays free of wall-clock time.
+    """
+
+    grant_id: str
+    actor: str
+    delegator: str
+    actions: tuple[ActionType, ...]
+    expired: bool = False
+
+    def snapshot(self) -> dict:
+        return {
+            "grant_id": self.grant_id,
+            "actor": self.actor,
+            "delegator": self.delegator,
+            "actions": [a.value for a in self.actions],
+            "expired": self.expired,
+        }
+
+
 @dataclass
 class Service:
     """A service in the simulated system-of-record."""
@@ -50,6 +76,7 @@ class Service:
     has_open_incident: bool = False
     has_passing_change_record: bool = False
     owner: str = ""
+    delegations: tuple[Delegation, ...] = ()
 
     def snapshot(self) -> dict:
         """A serializable copy for the decision record's input state."""
@@ -65,6 +92,7 @@ class Service:
             "has_open_incident": self.has_open_incident,
             "has_passing_change_record": self.has_passing_change_record,
             "owner": self.owner,
+            "delegations": [d.snapshot() for d in self.delegations],
         }
 
 
@@ -80,6 +108,7 @@ class ActionRequest:
     config_value: str = ""
     target_schema_version: int = 0
     change_window_open: bool = False
+    grant_id: str = ""
 
     def describe(self) -> str:
         if self.action_type is ActionType.DEPLOYMENT:
@@ -100,6 +129,7 @@ class ActionRequest:
             "config_value": self.config_value,
             "target_schema_version": self.target_schema_version,
             "change_window_open": self.change_window_open,
+            "grant_id": self.grant_id,
         }
 
 

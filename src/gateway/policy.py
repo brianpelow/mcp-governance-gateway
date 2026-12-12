@@ -117,8 +117,48 @@ def rule_rollback_has_prior_version(req: ActionRequest, svc: Service) -> RuleRes
     )
 
 
+def rule_action_requires_delegation(req: ActionRequest, svc: Service) -> RuleResult:
+    """Every write runs under a live grant from a named human, issued to this actor."""
+    rule_id = "GOV007"
+    desc = "Write action requires a live delegation from a named human to this actor"
+    if not req.grant_id.strip():
+        return RuleResult(rule_id, desc, False, "Action blocked: no delegation named.")
+    grant = next((d for d in svc.delegations if d.grant_id == req.grant_id), None)
+    if grant is None:
+        return RuleResult(
+            rule_id, desc, False,
+            f"Action blocked: grant {req.grant_id} is not on record for this service.",
+        )
+    if grant.actor != req.actor:
+        return RuleResult(
+            rule_id, desc, False,
+            f"Action blocked: grant {grant.grant_id} was issued to {grant.actor}, "
+            f"not {req.actor}. Another actor's grant is not authority.",
+        )
+    if not grant.delegator.strip():
+        return RuleResult(
+            rule_id, desc, False,
+            f"Action blocked: grant {grant.grant_id} names no human delegator.",
+        )
+    if req.action_type not in grant.actions:
+        return RuleResult(
+            rule_id, desc, False,
+            f"Action blocked: grant {grant.grant_id} does not cover {req.action_type.value}.",
+        )
+    if grant.expired:
+        return RuleResult(
+            rule_id, desc, False,
+            f"Action blocked: grant {grant.grant_id} has expired. Renewal is a human decision.",
+        )
+    return RuleResult(
+        rule_id, desc, True,
+        f"Acting under grant {grant.grant_id}, delegated by {grant.delegator}.",
+    )
+
+
 # Evaluation order is stable so decision records are reproducible.
 DEFAULT_RULES: tuple[Rule, ...] = (
+    rule_action_requires_delegation,
     rule_no_action_during_incident,
     rule_production_requires_change_record,
     rule_consequential_config_needs_window,

@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added
+- GOV007: every write action requires a live delegation grant held by the
+  service-of-record, issued to the requesting actor by a named human and
+  covering the action type. The grant state is captured in the decision
+  record's input state. See ADR 0004.
+
+### Changed
+- Write tools and `evaluate_action` accept `grant_id`. A write that names no
+  grant is now blocked, where before it was allowed by default.
+
 ## [0.1.0] - 2026-07-19
 
 ### Added

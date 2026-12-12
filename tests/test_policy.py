@@ -15,7 +15,7 @@ from gateway.models import (
     Service,
 )
 from gateway.policy import PolicyEngine
-from tests.conftest import config, deploy, rollback
+from tests.conftest import config, deploy, grant, rollback
 
 
 def svc(**kw) -> Service:
@@ -29,6 +29,7 @@ def svc(**kw) -> Service:
         schema_version=2,
         has_passing_change_record=True,
         has_open_incident=False,
+        delegations=(grant("svc"),),
     )
     base.update(kw)
     return Service(**base)
@@ -131,6 +132,53 @@ def test_rollback_without_prior_version_blocked() -> None:
     assert "GOV006" in blocked_rules(result)
 
 
+# GOV007 - write action requires a live delegation
+def test_action_without_grant_blocked() -> None:
+    result = ENGINE.evaluate(deploy("svc", grant_id=""), svc())
+    assert result.decision is Decision.BLOCKED
+    assert "GOV007" in blocked_rules(result)
+
+
+def test_action_under_live_grant_allowed() -> None:
+    result = ENGINE.evaluate(deploy("svc"), svc())
+    assert "GOV007" not in blocked_rules(result)
+
+
+def test_unknown_grant_blocked() -> None:
+    result = ENGINE.evaluate(deploy("svc", grant_id="DG-elsewhere"), svc())
+    assert "GOV007" in blocked_rules(result)
+
+
+def test_another_actors_grant_blocked() -> None:
+    result = ENGINE.evaluate(deploy("svc", actor="peer-agent"), svc())
+    assert "GOV007" in blocked_rules(result)
+
+
+def test_grant_without_named_delegator_blocked() -> None:
+    result = ENGINE.evaluate(deploy("svc"), svc(delegations=(grant("svc", delegator=""),)))
+    assert "GOV007" in blocked_rules(result)
+
+
+def test_action_outside_grant_scope_blocked() -> None:
+    narrow = grant("svc", actions=(ActionType.CONFIG_CHANGE,))
+    result = ENGINE.evaluate(deploy("svc"), svc(delegations=(narrow,)))
+    assert "GOV007" in blocked_rules(result)
+
+
+def test_expired_grant_blocked() -> None:
+    result = ENGINE.evaluate(deploy("svc"), svc(delegations=(grant("svc", expired=True),)))
+    assert "GOV007" in blocked_rules(result)
+
+
+def test_missing_grant_blocks_every_action_type() -> None:
+    for req in (
+        deploy("svc", grant_id=""),
+        config("svc", grant_id=""),
+        rollback("svc", target_schema_version=0, grant_id=""),
+    ):
+        assert "GOV007" in blocked_rules(ENGINE.evaluate(req, svc()))
+
+
 # aggregate behavior
 def test_clean_action_allowed() -> None:
     result = ENGINE.evaluate(deploy("svc"), svc())
@@ -157,10 +205,10 @@ def test_evaluation_is_deterministic() -> None:
 def test_every_rule_reports_a_result() -> None:
     """All rules run on every request, even ones that do not apply."""
     result = ENGINE.evaluate(deploy("svc"), svc())
-    assert len(result.rule_results) == 6
+    assert len(result.rule_results) == 7
 
 
 def test_describe_rules_lists_all() -> None:
     described = ENGINE.describe_rules()
     ids = {r["rule_id"] for r in described}
-    assert ids == {"GOV001", "GOV002", "GOV003", "GOV004", "GOV005", "GOV006"}
+    assert ids == {"GOV001", "GOV002", "GOV003", "GOV004", "GOV005", "GOV006", "GOV007"}

@@ -7,7 +7,21 @@ typical of a regulated institution, constructed to exercise every policy rule.
 
 from __future__ import annotations
 
-from gateway.models import Criticality, Environment, Service
+from gateway.models import ActionType, Criticality, Delegation, Environment, Service
+
+ALL_ACTIONS = (ActionType.DEPLOYMENT, ActionType.CONFIG_CHANGE, ActionType.ROLLBACK)
+
+
+def _grant(service_id: str, delegator: str, expired: bool = False) -> tuple[Delegation, ...]:
+    return (
+        Delegation(
+            grant_id=f"DG-{service_id}",
+            actor="agent",
+            delegator=delegator,
+            actions=ALL_ACTIONS,
+            expired=expired,
+        ),
+    )
 
 
 def seed_services() -> dict[str, Service]:
@@ -25,6 +39,7 @@ def seed_services() -> dict[str, Service]:
             has_open_incident=False,
             has_passing_change_record=True,
             owner="payments-platform",
+            delegations=_grant("payments-api", "payments-platform-lead"),
         ),
         Service(
             service_id="fraud-scorer",
@@ -38,6 +53,7 @@ def seed_services() -> dict[str, Service]:
             has_open_incident=True,
             has_passing_change_record=True,
             owner="risk-platform",
+            delegations=_grant("fraud-scorer", "risk-platform-lead"),
         ),
         Service(
             service_id="notification-worker",
@@ -51,6 +67,7 @@ def seed_services() -> dict[str, Service]:
             has_open_incident=False,
             has_passing_change_record=False,
             owner="messaging-platform",
+            delegations=_grant("notification-worker", "messaging-platform-lead"),
         ),
         Service(
             service_id="reporting-dashboard",
@@ -64,6 +81,7 @@ def seed_services() -> dict[str, Service]:
             has_open_incident=False,
             has_passing_change_record=False,
             owner="analytics",
+            delegations=_grant("reporting-dashboard", "analytics-lead"),
         ),
     ]
     return {s.service_id: s for s in services}
