@@ -2,11 +2,17 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
+Breaking: a write that names no delegation grant is now blocked. Callers must
+pass `grant_id` on every write tool and on `evaluate_action`.
+
 ### Added
 - GOV007: every write action requires a live delegation grant held by the
   service-of-record, issued to the requesting actor by a named human and
   covering the action type. The grant state is captured in the decision
-  record's input state. See ADR 0004.
+  record's input state. See ADR 0004. Contributed by Allyn L. Shaw
+  (@allynshaw-bit) in #2.
 
 ### Changed
 - Write tools and `evaluate_action` accept `grant_id`. A write that names no
