@@ -1,6 +1,6 @@
 # 0004. Authority is a grant, and its absence blocks
 
-**Status:** Proposed
+**Status:** Accepted
 
 ## Context
 
@@ -37,4 +37,6 @@ refused and the refusal is recorded.
 
 **Not covered:** Instruction provenance, coordination channels, and behavior
 when a task cannot be finished are properties of the grant this rule does not
-yet check.
+yet check. Delegation chains are also out of scope: a grant that should narrow
+as it passes from one agent to another is not modeled, so GOV007 checks a
+single grant from a human to an actor and nothing downstream of it.
