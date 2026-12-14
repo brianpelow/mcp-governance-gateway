@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mcp-governance-gateway"
-version = "0.1.0"
+version = "0.2.0"
 description = "An MCP server for governed agentic action with deterministic policy and immutable decision records"
 readme = "README.md"
 license = { text = "Apache-2.0" }
