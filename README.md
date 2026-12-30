@@ -11,7 +11,7 @@
 
 Most MCP servers let an agent read. This one lets an agent **act** -- deploy a version, change a config, roll back -- but no action executes until a deterministic policy engine clears it, and every attempt is written to an append-only audit trail with a content hash that makes tampering detectable.
 
-It is the control-plane thesis from [orbit-platform](https://github.com/brianpelow/orbit-platform) and the replay imperative from [ai-governance-framework](https://github.com/brianpelow/ai-governance-framework), expressed as an MCP interface: **agentic action under governance.**
+It is the control-plane thesis from [image-governance-pipeline](https://github.com/brianpelow/image-governance-pipeline) and the replay imperative from [ai-governance-framework](https://github.com/brianpelow/ai-governance-framework), expressed as an MCP interface: **agentic action under governance.**
 
 ## What this is not
 
@@ -51,7 +51,7 @@ Every rule is a named, inspectable predicate. An action is allowed only if all a
 | GOV006 | Rollback with no prior version on record |
 | GOV007 | Any write without a live delegation from a named human, issued to the requesting actor and covering the action |
 
-The engine blocks rather than warns. A control that only warns is a control that is routinely ignored -- the same design choice made in the orbit-platform control plane.
+The engine blocks rather than warns. A control that only warns is a control that is routinely ignored -- the same design choice made in the image-governance-pipeline control plane.
 
 ## The decision record
 
@@ -107,7 +107,7 @@ The modeling choices are recorded as ADRs:
 
 | Repo | What it is |
 |------|-----------|
-| [orbit-platform](https://github.com/brianpelow/orbit-platform) | The control plane this server exposes over MCP |
+| [image-governance-pipeline](https://github.com/brianpelow/image-governance-pipeline) | The control plane this server exposes over MCP |
 | [ai-governance-framework](https://github.com/brianpelow/ai-governance-framework) | The replay imperative the decision record implements |
 | [cab-automation](https://github.com/brianpelow/cab-automation) | Change advisory automation and risk scoring |
 | [mcp-compliance-grc](https://github.com/brianpelow/mcp-compliance-grc) | A read-oriented GRC MCP server; this is its write-path counterpart |

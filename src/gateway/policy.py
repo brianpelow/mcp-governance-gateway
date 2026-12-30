@@ -6,7 +6,7 @@ given the same request and the same service state, the outcome is always
 identical.
 
 The engine blocks rather than warns. A rule that fails stops the action. This
-follows the deliberate design choice in the orbit-platform control plane: a
+follows the deliberate design choice in the image-governance-pipeline control plane: a
 control that only warns is a control that is routinely ignored.
 """
 
