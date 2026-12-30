@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30
+
+### Security
+- GitHub Actions are pinned to commit hashes, and workflows run with read-only tokens unless a job needs more.
+- The dependency lock file is committed, checked in CI and refreshed.
+
 ## [Unreleased]
 
 ### Added
